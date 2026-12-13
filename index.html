@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umesh Kumawat · Senior Full Stack Engineer</title>
+<meta name="description" content="Senior full stack engineer in Jaipur. I build the booking, pricing and data systems that customers and money move through.">
+<meta name="theme-color" content="#04060d">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --u: 1px; /* grows past 1920x1080 so big monitors look like a 1080p screen, only sharper */
+  --night: #04060d;
+  --saffron: #ffb547;
+  --rose: #ff7aa8;
+  --sky: #8fb8ff;
+  --text: #eef2ff;
+  --soft: #95a0bd;
+  --line: rgb(143 184 255 / 18%);
+  --display: 'Michroma', sans-serif;
+  --body: 'Manrope', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: auto; }
+body { background: var(--night); color: var(--text); font: calc(17 * var(--u))/1.6 var(--body); overflow-x: hidden; cursor: none; }
+a, button { color: inherit; cursor: none; }
+@media (hover: none) { body, a, button { cursor: auto; } .cursor { display: none; } }
+
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+.shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(4 6 13 / 85%) 0%, rgb(4 6 13 / 35%) 38%, transparent 60%); }
+
+/* Loader */
+.loader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--night);
+  transition: opacity .9s ease, visibility .9s; }
+.loader.done { opacity: 0; visibility: hidden; }
+.loader__box { text-align: center; }
+.loader__label { font: calc(12 * var(--u))/1 var(--display); letter-spacing: .4em; color: var(--soft); }
+.loader__pct { font: calc(64 * var(--u))/1 var(--display); margin-top: calc(18 * var(--u)); font-variant-numeric: tabular-nums; }
+.loader__bar { width: calc(220 * var(--u)); height: calc(1 * var(--u)); background: var(--line); margin: calc(22 * var(--u)) auto 0; overflow: hidden; }
+.loader__bar i { display: block; height: 100%; width: 0; background: var(--saffron); transition: width .2s; }
+
+/* Chrome */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(26 * var(--u)) clamp(calc(20 * var(--u)), 4vw, calc(48 * var(--u))); }
+.mark { font: calc(14 * var(--u))/1 var(--display); letter-spacing: .25em; text-decoration: none; }
+.top nav { display: flex; gap: clamp(calc(16 * var(--u)), 3vw, calc(36 * var(--u))); }
+.top nav a { font-size: calc(14 * var(--u)); color: var(--soft); text-decoration: none; transition: color .2s; }
+.top nav a:hover { color: var(--text); }
+
+.hud { position: fixed; bottom: calc(26 * var(--u)); left: clamp(calc(20 * var(--u)), 4vw, calc(48 * var(--u))); right: clamp(calc(20 * var(--u)), 4vw, calc(48 * var(--u))); z-index: 20;
+  display: flex; justify-content: space-between; font: calc(11 * var(--u))/1.5 var(--display); letter-spacing: .14em; color: var(--soft); pointer-events: none; }
+.hud b { color: var(--saffron); font-weight: 400; }
+
+.rail { position: fixed; right: clamp(calc(16 * var(--u)), 2.4vw, calc(32 * var(--u))); top: 50%; translate: 0 -50%; z-index: 20; display: grid; gap: calc(14 * var(--u)); }
+.rail button { width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; border: calc(1 * var(--u)) solid var(--soft); background: transparent; transition: all .3s; position: relative; }
+.rail button.on { background: var(--saffron); border-color: var(--saffron); box-shadow: 0 0 calc(12 * var(--u)) var(--saffron); }
+.rail button span { position: absolute; right: calc(20 * var(--u)); top: 50%; translate: 0 -50%; white-space: nowrap; font-size: calc(12 * var(--u)); color: var(--soft);
+  opacity: 0; transition: opacity .2s; pointer-events: none; }
+.rail button:hover span, .rail button:focus-visible span { opacity: 1; }
+
+.cursor { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.cursor i { position: absolute; border-radius: 50%; translate: -50% -50%; }
+.cursor .dot { width: calc(6 * var(--u)); height: calc(6 * var(--u)); background: var(--saffron); }
+.cursor .ring { width: calc(36 * var(--u)); height: calc(36 * var(--u)); border: calc(1 * var(--u)) solid rgb(255 181 71 / 60%); transition: width .25s, height .25s, background .25s; }
+.cursor.hot .ring { width: calc(64 * var(--u)); height: calc(64 * var(--u)); background: rgb(255 181 71 / 10%); }
+
+:focus-visible { outline: calc(2 * var(--u)) solid var(--saffron); outline-offset: calc(4 * var(--u)); }
+
+/* Sections */
+main { position: relative; z-index: 10; }
+section { position: relative; }
+.screen { min-height: 100vh; display: flex; align-items: center; padding: calc(120 * var(--u)) clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))); }
+.panel { max-width: calc(520 * var(--u)); }
+.kicker { font: calc(11 * var(--u))/1 var(--display); letter-spacing: .3em; color: var(--saffron); margin-bottom: calc(22 * var(--u)); display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.kicker::before { content: ''; width: calc(28 * var(--u)); height: calc(1 * var(--u)); background: var(--saffron); }
+h2 { font: 400 clamp(calc(28 * var(--u)), 3.6vw, calc(48 * var(--u)))/1.15 var(--display); letter-spacing: .02em; }
+.lede { font-size: calc(19 * var(--u)); color: #c9d1e6; margin-top: calc(22 * var(--u)); font-weight: 300; }
+
+/* Hero */
+.hero .panel { max-width: none; }
+.hero h1 { font: 400 clamp(calc(34 * var(--u)), 6vw, calc(96 * var(--u)))/1.05 var(--display); letter-spacing: .04em; }
+.hero h1 span { display: block; overflow: hidden; }
+.hero h1 span i { display: block; font-style: normal; transform: translateY(110%); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.ready .hero h1 span i { transform: none; }
+.ready .hero h1 span:nth-child(2) i { transition-delay: .12s; }
+.hero .role { margin-top: calc(28 * var(--u)); font-size: clamp(calc(17 * var(--u)), 1.6vw, calc(21 * var(--u))); color: #c9d1e6; font-weight: 300; max-width: 34ch;
+  opacity: 0; transition: opacity 1s .6s; }
+.ready .hero .role { opacity: 1; }
+.now { display: inline-flex; align-items: center; gap: calc(10 * var(--u)); margin-top: calc(30 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); border: calc(1 * var(--u)) solid var(--line);
+  border-radius: calc(99 * var(--u)); font-size: calc(14 * var(--u)); color: var(--soft); backdrop-filter: blur(calc(8 * var(--u))); opacity: 0; transition: opacity 1s .9s; }
+.ready .now { opacity: 1; }
+.now::before { content: ''; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 0 var(--saffron); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 calc(10 * var(--u)) rgb(255 181 71 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(255 181 71 / 0%); } }
+.scrollhint { position: absolute; left: 50%; bottom: calc(80 * var(--u)); translate: -50% 0; font: calc(10 * var(--u))/1 var(--display); letter-spacing: .35em; color: var(--soft);
+  display: grid; justify-items: center; gap: calc(14 * var(--u)); }
+.scrollhint::after { content: ''; width: calc(1 * var(--u)); height: calc(48 * var(--u)); background: linear-gradient(var(--saffron), transparent); animation: drip 2s infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
+
+.stats { display: flex; gap: calc(40 * var(--u)); margin-top: calc(36 * var(--u)); }
+.stats b { display: block; font: 400 calc(30 * var(--u))/1 var(--display); color: var(--saffron); }
+.stats span { font-size: calc(14 * var(--u)); color: var(--soft); }
+
+/* Sticky story sections */
+.track { position: relative; }
+.track .stick { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding: 0 clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))); }
+.slides { position: relative; width: min(calc(520 * var(--u)), 100%); min-height: calc(360 * var(--u)); }
+.slide { position: absolute; inset: 0 auto auto 0; width: 100%; opacity: 0; transform: translateY(calc(24 * var(--u))); transition: opacity .6s, transform .6s; pointer-events: none; }
+.slide.on { opacity: 1; transform: none; pointer-events: auto; }
+.slide .when { font: calc(13 * var(--u))/1 var(--display); letter-spacing: .2em; color: var(--soft); }
+.slide h3 { font: 400 clamp(calc(28 * var(--u)), 3.4vw, calc(44 * var(--u)))/1.15 var(--display); margin-top: calc(16 * var(--u)); }
+.slide .what { margin-top: calc(10 * var(--u)); color: var(--saffron); font-weight: 500; }
+.slide p { margin-top: calc(16 * var(--u)); color: #c9d1e6; font-weight: 300; }
+.slide ul { margin-top: calc(16 * var(--u)); list-style: none; display: grid; gap: calc(8 * var(--u)); }
+.slide li { padding-left: calc(18 * var(--u)); position: relative; color: #c9d1e6; font-weight: 300; }
+.slide li::before { content: ''; position: absolute; left: 0; top: .7em; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: var(--sky); }
+.slide .result { margin-top: calc(20 * var(--u)); font: 400 calc(18 * var(--u))/1.4 var(--display); color: var(--rose); }
+.slide .stack { margin-top: calc(18 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
+.slide .stack span { font-size: calc(13 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); border: calc(1 * var(--u)) solid var(--line); border-radius: calc(99 * var(--u)); color: var(--soft); }
+.counter { position: absolute; left: clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))); top: calc(110 * var(--u)); font: calc(11 * var(--u))/1 var(--display); letter-spacing: .3em; color: var(--soft); }
+.counter b { color: var(--text); font-weight: 400; }
+.legend { position: absolute; left: clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))); bottom: calc(80 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(18 * var(--u)); font-size: calc(12 * var(--u)); color: var(--soft); }
+.legend span { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); }
+.legend span::before { content: ''; width: calc(9 * var(--u)); height: calc(9 * var(--u)); border: calc(1.5 * var(--u)) solid var(--sky); }
+.legend .k-person::before { transform: rotate(45deg); }
+.legend .k-app::before { border-radius: calc(3 * var(--u)); }
+.legend .k-core::before { border-color: var(--saffron); border-radius: 50%; }
+.legend .k-ext::before { border: 0; width: 0; height: 0; border-left: calc(6 * var(--u)) solid transparent; border-right: calc(6 * var(--u)) solid transparent; border-bottom: calc(10 * var(--u)) solid var(--rose); }
+
+/* Skills: a 3D sphere of skill names on the right, group picker on the left */
+.skills .panel { max-width: calc(540 * var(--u)); }
+.groups { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); margin-top: calc(30 * var(--u)); }
+.groups button { font: 500 calc(14 * var(--u))/1 var(--body); padding: calc(10 * var(--u)) calc(15 * var(--u)); border-radius: calc(99 * var(--u)); border: calc(1 * var(--u)) solid var(--line); background: rgb(8 12 26 / 60%);
+  color: #c9d1e6; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.groups button small { margin-left: calc(6 * var(--u)); color: var(--soft); font-size: calc(12 * var(--u)); transition: color .3s; }
+.groups button:hover { border-color: var(--saffron); }
+.groups button[aria-selected="true"] { background: var(--saffron); border-color: var(--saffron); color: #1b1203; }
+.groups button[aria-selected="true"] small { color: #5a3d0c; }
+.chips { list-style: none; margin: calc(22 * var(--u)) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); min-height: calc(92 * var(--u)); align-content: flex-start; }
+.chips li { font-size: calc(14 * var(--u)); padding: calc(7 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u)); background: rgb(255 181 71 / 10%); color: #ffd79a; animation: chipIn .45s both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes chipIn { from { opacity: 0; transform: translateY(calc(8 * var(--u))); } }
+
+/* Certifications as boarding passes */
+.passes-wrap { padding: calc(40 * var(--u)) clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))) calc(140 * var(--u)); }
+.passes-wrap h2 { max-width: calc(760 * var(--u)); }
+.passes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(22 * var(--u)); margin-top: calc(40 * var(--u)); max-width: calc(1180 * var(--u)); }
+.pass { display: flex; position: relative; border-radius: calc(16 * var(--u)); border: calc(1 * var(--u)) solid var(--line); overflow: hidden;
+  background: linear-gradient(135deg, rgb(16 24 48 / 88%), rgb(8 12 26 / 88%)); backdrop-filter: blur(calc(10 * var(--u))); transition: transform .35s, border-color .35s; }
+.pass:hover { transform: translateY(-6px) rotate(-.6deg); border-color: var(--sky); }
+.pass.key { border-color: rgb(255 181 71 / 50%); background: linear-gradient(135deg, rgb(48 34 14 / 70%), rgb(8 12 26 / 90%)); }
+.pass.key:hover { border-color: var(--saffron); }
+.pass .main { flex: 1; min-width: 0; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u)); }
+.pass .head { display: flex; justify-content: space-between; gap: calc(10 * var(--u)); font-size: calc(12 * var(--u)); color: var(--soft); }
+.pass .head b { font-weight: 500; color: var(--sky); }
+.pass.key .head b { color: var(--saffron); }
+.pass .route { display: flex; align-items: center; gap: calc(12 * var(--u)); margin: calc(16 * var(--u)) 0 calc(12 * var(--u)); }
+.pass .code { font: 400 calc(28 * var(--u))/1 var(--display); letter-spacing: .06em; color: var(--text); }
+.pass .code small { display: block; margin-top: calc(6 * var(--u)); font: 400 calc(11 * var(--u))/1.3 var(--body); letter-spacing: 0; color: var(--soft); max-width: calc(96 * var(--u)); }
+.pass .code:last-child { text-align: right; }
+.pass .path { flex: 1; height: calc(1 * var(--u)); position: relative; align-self: flex-start; margin-top: calc(14 * var(--u));
+  background: repeating-linear-gradient(90deg, rgb(149 160 189 / 70%) 0 calc(4 * var(--u)), transparent calc(4 * var(--u)) calc(9 * var(--u))); }
+.pass .path::after { content: ''; position: absolute; top: -3px; left: 0; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: var(--sky);
+  box-shadow: 0 0 calc(10 * var(--u)) var(--sky); transition: left .9s cubic-bezier(.2,.8,.2,1); }
+.pass.key .path::after { background: var(--saffron); box-shadow: 0 0 calc(10 * var(--u)) var(--saffron); }
+.pass:hover .path::after { left: calc(100% - calc(7 * var(--u))); }
+.pass h4 { font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1.35; color: var(--text); }
+.pass .meta { display: flex; gap: calc(22 * var(--u)); margin-top: calc(14 * var(--u)); font-size: calc(11 * var(--u)); color: var(--soft); }
+.pass .meta b { display: block; margin-top: calc(2 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 500; color: #c9d1e6; }
+.pass .stub { width: calc(70 * var(--u)); flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(18 * var(--u)) calc(10 * var(--u)); border-left: calc(2 * var(--u)) dashed rgb(143 184 255 / 22%); transition: transform .35s; }
+.pass .stub::before, .pass .stub::after { content: ''; position: absolute; left: -9px; width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 50%; background: var(--night); }
+.pass .stub::before { top: -9px; } .pass .stub::after { bottom: -9px; }
+.pass:hover .stub { transform: translateX(calc(5 * var(--u))) rotate(2deg); }
+.pass .when { writing-mode: vertical-rl; transform: rotate(180deg); font: 400 calc(12 * var(--u))/1 var(--display); letter-spacing: .2em; color: var(--soft); }
+.pass .bar { width: calc(38 * var(--u)); height: calc(50 * var(--u)); opacity: .55;
+  background: repeating-linear-gradient(90deg, #c9d1e6 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u)), #c9d1e6 calc(4 * var(--u)) calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(8 * var(--u)), #c9d1e6 calc(8 * var(--u)) calc(11 * var(--u)), transparent calc(11 * var(--u)) calc(13 * var(--u))); }
+.pass.key .bar { opacity: .8; background: repeating-linear-gradient(90deg, var(--saffron) 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u)), var(--saffron) calc(4 * var(--u)) calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(8 * var(--u)), var(--saffron) calc(8 * var(--u)) calc(11 * var(--u)), transparent calc(11 * var(--u)) calc(13 * var(--u))); }
+.stamp { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(28 * var(--u)); margin-top: calc(18 * var(--u)); }
+.stamp .seal { width: calc(190 * var(--u)); height: calc(190 * var(--u)); flex: none; border-radius: 50%; border: calc(2 * var(--u)) solid rgb(255 122 168 / 75%); outline: calc(1 * var(--u)) dashed rgb(255 122 168 / 45%);
+  outline-offset: calc(7 * var(--u)); transform: rotate(-10deg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  color: #ffc0d4; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.stamp:hover .seal { transform: rotate(-2deg) scale(1.05); }
+.stamp .seal b { font: 400 calc(38 * var(--u))/1 var(--display); letter-spacing: .12em; }
+.stamp .seal span { font-size: calc(11 * var(--u)); line-height: 1.4; margin-top: calc(8 * var(--u)); padding: 0 calc(22 * var(--u)); }
+.stamp p { max-width: calc(380 * var(--u)); color: #c9d1e6; font-size: calc(15 * var(--u)); }
+.stamp p b { display: block; color: var(--text); font-weight: 500; font-size: calc(17 * var(--u)); }
+
+/* Contact */
+.contact { min-height: 160vh; align-items: flex-end; padding-bottom: 14vh; }
+.contact h2 { font-size: clamp(calc(30 * var(--u)), 3.8vw, calc(56 * var(--u))); }
+.links { display: flex; flex-wrap: wrap; gap: calc(14 * var(--u)); margin-top: calc(32 * var(--u)); }
+.btn { display: inline-flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(14 * var(--u)) calc(24 * var(--u)); border-radius: calc(99 * var(--u)); border: calc(1 * var(--u)) solid var(--line);
+  text-decoration: none; font-weight: 500; transition: background .25s, color .25s, border-color .25s; background: rgb(8 12 26 / 50%); }
+.btn:hover { border-color: var(--saffron); }
+.btn--main { background: var(--saffron); color: #1b1203; border-color: var(--saffron); }
+.btn--main:hover { background: #ffc66e; }
+.copied { font-size: calc(13 * var(--u)); color: var(--saffron); margin-top: calc(12 * var(--u)); min-height: 1.4em; }
+footer { position: relative; z-index: 10; padding: 0 clamp(calc(20 * var(--u)), 6vw, calc(96 * var(--u))) calc(90 * var(--u)); font-size: calc(13 * var(--u)); color: var(--soft); }
+
+/* Stacked layout (scene on top, text below): phones, and tablets either way up. Phones held sideways are too short, so they keep the side-by-side layout. */
+@media (max-width: 760px), (max-width: 1200px) and (min-height: 600px) {
+  .shade { background: linear-gradient(0deg, rgb(4 6 13 / 92%) 0%, rgb(4 6 13 / 55%) 45%, rgb(4 6 13 / 10%) 100%); }
+  .screen, .track .stick { align-items: flex-end; padding-bottom: calc(96 * var(--u)); }
+  .hero, .contact { align-items: flex-end; }
+  .lede { font-size: calc(16 * var(--u)); margin-top: calc(14 * var(--u)); }
+  .stats b { font-size: calc(24 * var(--u)); }
+  .counter { top: calc(84 * var(--u)); }
+  .track .stick { padding-bottom: calc(128 * var(--u)); }
+  .slides { min-height: 0; height: 50vh; }
+  .slide { inset: auto auto 0 0; }
+  .slide h3 { font-size: calc(28 * var(--u)); }
+  .legend { bottom: calc(66 * var(--u)); gap: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(11 * var(--u)); }
+  .scrollhint { display: none; }
+  .top { background: linear-gradient(180deg, #04060d 60%, transparent); padding-bottom: calc(28 * var(--u)); }
+  .contact { padding-bottom: calc(24 * var(--u)); }
+  footer { padding-bottom: calc(76 * var(--u)); }
+  .btn { padding: calc(12 * var(--u)) calc(20 * var(--u)); }
+  .hud { bottom: 0; padding: calc(34 * var(--u)) 0 calc(18 * var(--u)); background: linear-gradient(0deg, #04060d 55%, transparent); }
+  .passes { grid-template-columns: 1fr; }
+  .stamp { flex-direction: column; align-items: flex-start; }
+  .skills .panel { width: 100%; min-width: 0; }
+  .groups { gap: calc(6 * var(--u)); margin-top: calc(20 * var(--u)); }
+  .groups button { font-size: calc(13 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); }
+  .chips { min-height: calc(76 * var(--u)); margin-top: calc(16 * var(--u)); }
+  .chips li { font-size: calc(13 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); }
+  .rail { display: none; }
+  .stats { gap: calc(24 * var(--u)); }
+  .hud span:last-child { display: none; }
+}
+/* Short screens (small phones, short laptop windows): tighter story slides so they fit */
+@media (max-height: 680px) {
+  .slide h3 { font-size: 24px; margin-top: 8px; }
+  .slide .when { font-size: 11px; }
+  .slide p, .slide li { font-size: 14px; line-height: 1.45; }
+  .slide p, .slide ul { margin-top: 8px; }
+  .slide ul { gap: 4px; }
+  .slide .what { margin-top: 6px; font-size: 14px; }
+  .slide .result { margin-top: 10px; font-size: 14px; }
+  .slide .stack { margin-top: 10px; gap: 6px; }
+  .slide .stack span { font-size: 11px; padding: 2px 9px; }
+}
+/* Small phones (iPhone SE size): give the 3D view more room above the text */
+@media (max-width: 760px) and (max-height: 680px) {
+  .legend { display: none; }
+  .track .stick { padding-bottom: 76px; }
+  .slide h3 { font-size: 21px; }
+  .skills h2 { font-size: 26px; }
+  .skills .kicker { margin-bottom: 12px; }
+  .groups { margin-top: 14px; }
+  .groups button { font-size: 12px; padding: 6px 10px; }
+  .chips { min-height: 0; margin-top: 12px; gap: 6px; }
+  .chips li { font-size: 12px; padding: 5px 9px; }
+  .lede { font-size: 15px; }
+}
+/* Phones held sideways: very little height, so the slides start right under a slim top bar */
+@media (max-height: 520px) and (min-width: 761px) {
+  .top { padding-top: 10px; padding-bottom: 18px; background: linear-gradient(180deg, #04060d 55%, transparent); }
+  .screen { padding-top: 64px; padding-bottom: 48px; }
+  .track .stick { align-items: flex-start; padding-top: 56px; }
+  .slides { min-height: 0; }
+  .counter, .legend, .scrollhint { display: none; }
+  .hud { bottom: 10px; }
+  .hero h1 { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.sr { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<div class="loader" id="loader" role="status">
+  <div class="loader__box">
+    <div class="loader__label">Boarding</div>
+    <div class="loader__pct" id="pct">0</div>
+    <div class="loader__bar"><i id="bar"></i></div>
+  </div>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+
+<header class="top">
+  <a class="mark" href="#hero">UK</a>
+  <nav aria-label="Sections">
+    <a href="#journey">Journey</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Flight progress" id="rail"></nav>
+
+<div class="hud" aria-hidden="true">
+  <span>ALT <b id="alt">FL000</b> &nbsp; HDG <b id="hdg">072</b></span>
+  <span id="where">26.91°N 75.79°E · JAIPUR</span>
+</div>
+
+<main>
+  <section class="screen hero" id="hero" data-name="Departure">
+    <div class="panel">
+      <h1><span><i>Umesh</i></span><span><i>Kumawat</i></span></h1>
+      <p class="role">Senior full stack engineer. I build the booking, pricing and data systems that customers and money move through.</p>
+      <div class="now">Now flying with Three Stallions, private aviation</div>
+    </div>
+    <div class="scrollhint">Scroll to take off</div>
+  </section>
+
+  <section class="screen" id="about" data-name="Origin">
+    <div class="panel">
+      <div class="kicker">Origin</div>
+      <h2>Built in Jaipur, the Pink City.</h2>
+      <p class="lede">I started with machine learning, went through a full stack bootcamp, and spent the years since shipping products people pay for: a landing page builder, a CRM sending millions of emails, and now a private aviation charter platform.</p>
+      <div class="stats">
+        <div><b>6</b><span>stops so far</span></div>
+        <div><b>100K+</b><span>records per import</span></div>
+        <div><b>9</b><span>certifications</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="track" id="journey" data-name="Journey" style="height: 600vh">
+    <div class="stick">
+      <div class="counter">Waypoint <b id="jIdx">01</b> / 06</div>
+      <div class="slides" id="jSlides"></div>
+    </div>
+  </section>
+
+  <section class="track" id="work" data-name="Systems" style="height: 1400vh">
+    <div class="stick">
+      <div class="counter">System <b id="wIdx">01</b> / 14</div>
+      <div class="legend" aria-hidden="true"><span class="k-person">People</span><span class="k-app">Apps and APIs</span><span class="k-core">Core engine</span><span class="k-store">Data</span><span class="k-ext">Outside services</span></div>
+      <div class="slides" id="wSlides"></div>
+    </div>
+  </section>
+
+  <section class="skills-wrap" id="toolkit" data-name="Toolkit">
+    <div class="screen skills">
+      <div class="panel">
+        <div class="kicker">Instruments</div>
+        <h2>What I fly with.</h2>
+        <div class="groups" id="groups" role="tablist" aria-label="Skill groups"></div>
+        <ul class="chips" id="chips" aria-live="polite"></ul>
+      </div>
+    </div>
+    <div class="passes-wrap">
+      <div class="kicker">Boarding passes</div>
+      <h2>Certifications and education.</h2>
+      <div class="passes" id="passes"></div>
+    </div>
+  </section>
+
+  <section class="screen contact" id="contact" data-name="Arrival">
+    <div class="panel">
+      <div class="kicker">Arrival</div>
+      <h2>Let's build the next leg together.</h2>
+      <p class="lede">Hiring for a senior engineer, or have a hard system to build? Email reaches me fastest.</p>
+      <div class="links">
+        <a class="btn btn--main" href="mailto:royanosh777@gmail.com">Email me</a>
+        <button class="btn" id="copy" type="button">Copy email</button>
+        <a class="btn" href="https://www.linkedin.com/in/umesh-kumawat-221444192/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a class="btn" href="https://github.com/Royanosh" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <p class="copied" id="copied" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<footer>Umesh Kumawat, Jaipur. Built with Three.js.</footer>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+
+/* ---------- Content ---------- */
+const stops = [
+  { when: 'Apr to Sep 2020', title: 'Alphabet Developers', what: 'Web development intern', text: 'Responsive frontends in HTML, CSS and JavaScript for production web apps. Reported UI bugs down 20%.' },
+  { when: '2021 to 2022', title: 'Society for Data Science', what: 'Machine learning intern', text: 'Arrhythmia detection in a team of 10, then number plate detection leading a team of 3. Alongside a B.Voc in Machine Learning and AI.' },
+  { when: 'Mar 2022 to Jan 2023', title: 'Masai School', what: 'Full stack bootcamp', text: 'An 11-month full stack program: 10+ projects in React, Node.js and MongoDB, and a peer mentor for debugging and code reviews.' },
+  { when: 'Jan 2023 to Jan 2024', title: 'Swipe Pages', what: 'Full stack developer', text: 'A landing page builder. Design system, role-based access for enterprise teams, Cloudflare edge delivery, Stripe checkout with upsells and a native CRM.' },
+  { when: 'Jan 2024 to Jan 2026', title: 'Swipe One', what: 'Full stack developer', text: 'A CRM and email platform. Import pipelines, a workflow engine, email at scale and real-time analytics.' },
+  { when: 'Feb 2026 to now', title: 'Three Stallions', what: 'Senior full stack developer', text: 'A private aviation charter platform: GraphQL API, broker dashboard, customer marketplace and B2B portal.' },
+];
+const systems = [
+  { when: 'Three Stallions', title: 'Charter quoting and booking', items: ['Quotes, aircraft sourcing and automatic positioning checks', 'Live repricing when trip legs change', 'FBO selection, passengers and checkout', 'A marketplace for partner brokers'], stack: ['React', 'GraphQL', 'Node.js', 'DynamoDB', 'SQS'] },
+  { when: 'Three Stallions', title: 'Federal Excise Tax per flight leg', items: ['Every flight leg classified for tax, with exemptions', 'Per-tax controls for the sales team', 'Pricing guards that block wrong discounts and tax totals before anyone is charged'], stack: ['Node.js', 'GraphQL', 'Jest'] },
+  { when: 'Three Stallions', title: 'Broker commissions and month close', items: ['Effective-dated rates and wholesale overrides', 'Pooled team-lead commission and daily snapshots', 'Monthly close with approvals and finance invoices', 'Credit and membership wallets behind role-based permissions'], stack: ['Node.js', 'SQS', 'DynamoDB', 'Auth0'] },
+  { when: 'Three Stallions', title: 'Travel agent portal', items: ['Agents quote and book trips for their clients', 'Each role sees only the prices meant for them', 'A customer portal too, with trip invoices, statements and audit trails', 'Rate limiting and a feature-flagged rollout'], stack: ['React', 'GraphQL', 'Node.js'] },
+  { when: 'Three Stallions', title: 'Sales and marketing analytics', items: ['Attribution and return-on-ad-spend dashboards, rebuilt daily', 'Live lead status for every salesperson', 'Sales KPI and margin dashboards', 'Offline ad conversion exports'], stack: ['React', 'Node.js', 'Algolia', 'DynamoDB'] },
+  { when: 'Three Stallions', title: 'Data quality and integrations', items: ['Phone numbers and emails stored in one format, with backfills', 'Search index kept in sync with every change', 'Internal notes with mentions, live chat routing, Slack and Teams alerts', 'Flight tracking and aircraft data integrations'], stack: ['Node.js', 'Algolia', 'Slack API', 'DynamoDB'] },
+  { when: 'Three Stallions', title: 'Release quality', items: ['Cypress end-to-end suites for key user journeys', 'Jest and Vitest coverage across the API and apps', 'Hardened GitLab CI, with hardcoded credentials removed from the pipeline'], stack: ['Cypress', 'Jest', 'Vitest', 'GitLab CI'] },
+  { when: 'Swipe One', title: 'Contact import pipeline', items: ['Large lists imported in the background with retries', 'AI-assisted field mapping', '100K+ records per job'], result: 'Onboarding 60% faster', stack: ['Node.js', 'BullMQ', 'Redis', 'MongoDB'] },
+  { when: 'Swipe One', title: 'Workflow automation engine', items: ['Triggers on segments, tags, dates and lifecycle events', 'Waits, branches, emails and contact updates', '1,000+ active automations'], stack: ['Node.js', 'RabbitMQ', 'MongoDB'] },
+  { when: 'Swipe One', title: 'Email campaigns at scale', items: ['Email verification before every send', 'Rate limiting and multi-region sending', 'Real-time delivery tracking'], result: 'Millions of emails a month, 30% fewer bounces', stack: ['AWS SES', 'AWS SNS', 'Node.js'] },
+  { when: 'Swipe One', title: 'Real-time analytics', items: ['Usage, quota and event dashboards', 'Live updates without a refresh', 'Observability with Sentry and BetterStack'], result: 'Sub-second queries over millions of events, 25% fewer support tickets, incidents resolved 40% faster', stack: ['ClickHouse', 'Pusher', 'Sentry'] },
+  { when: 'Swipe Pages', title: 'Design system', items: ['Reusable UI components', 'Documented patterns shared by every team', 'One look across the editor and dashboard'], result: 'Frontend work 35% faster', stack: ['React', 'Next.js'] },
+  { when: 'Swipe Pages', title: 'Faster pages', items: ['Static assets on DigitalOcean Spaces', 'Served worldwide through Cloudflare CDN', 'Lower bandwidth costs'], result: 'Pages load 40% faster', stack: ['DigitalOcean', 'Cloudflare'] },
+  { when: 'Swipe Pages', title: 'Checkout and CRM', items: ['Stripe checkout with order bumps, upsells and post-purchase offers', 'Native CRM with bulk actions, filters and CSV export', 'Role-based access for multi-tenant enterprise teams'], result: 'Average order value up 15 to 20%, 50K+ CRM records without slowdown', stack: ['Stripe', 'Node.js', 'React'] },
+];
+
+const skillGroups = [
+  { name: 'Languages', items: ['JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS'] },
+  { name: 'Frontend', items: ['React', 'Next.js', 'Redux', 'React Query', 'Material UI', 'Ant Design', 'jQuery'] },
+  { name: 'Backend', items: ['Node.js', 'Express', 'GraphQL', 'REST', 'BullMQ', 'RabbitMQ', 'Kafka', 'Auth0'] },
+  { name: 'Data', items: ['DynamoDB', 'MongoDB', 'PostgreSQL', 'ClickHouse', 'Redis', 'Algolia', 'Palantir Foundry'] },
+  { name: 'AWS', items: ['EC2', 'S3', 'VPC', 'IAM', 'Lambda', 'RDS', 'CloudFront', 'CloudFormation', 'API Gateway', 'SQS', 'SNS', 'SES', 'CloudWatch', 'Load Balancing', 'EBS', 'EFS', 'AWS Backup', 'Global Accelerator'] },
+  { name: 'Platforms', items: ['Cloudflare', 'DigitalOcean', 'Stripe', 'Pusher', 'Slack API'] },
+  { name: 'DevOps', items: ['Docker', 'Kubernetes', 'Terraform', 'Ansible', 'Jenkins', 'GitHub Actions', 'GitLab CI', 'Git', 'CI/CD', 'DevSecOps', 'Linux'] },
+  { name: 'Quality', items: ['Cypress', 'Jest', 'Vitest', 'Sentry', 'BetterStack', 'ELK Stack'] },
+  { name: 'Ways of working', items: ['Agile', 'Distributed systems', 'SLAs', 'Code reviews', 'Mentoring'] },
+];
+// Boarding passes: from the issuer to the subject, like a flight route.
+const passes = [
+  { key: true, title: 'Executive Post Graduate Certification in Cloud Computing and DevOps', airline: 'iHUB DivyaSampark, IIT Roorkee', from: ['IIT', 'IIT Roorkee'], to: ['OPS', 'Cloud and DevOps'], date: 'Jun 2026' },
+  { key: true, title: 'Certified Palantir Foundry Application Developer Associate', airline: 'Palantir Technologies', from: ['PLT', 'Palantir'], to: ['FDY', 'Foundry apps'], date: 'Dec 2026' },
+  { key: true, title: 'Certified Palantir Foundry Aware Professional', airline: 'Palantir Technologies', from: ['PLT', 'Palantir'], to: ['FDY', 'Foundry'], date: 'Dec 2026' },
+  { title: 'AWS Course', airline: 'Intellipaat', from: ['INT', 'Intellipaat'], to: ['AWS', 'Amazon Web Services'], date: 'Apr 2026' },
+  { title: 'DevOps Course', airline: 'Intellipaat', from: ['INT', 'Intellipaat'], to: ['OPS', 'DevOps'], date: 'Apr 2026' },
+  { title: 'Python Certification Course', airline: 'Intellipaat', from: ['INT', 'Intellipaat'], to: ['PYT', 'Python'], date: 'Apr 2026' },
+  { title: 'What Is Generative AI?', airline: 'LinkedIn Learning', from: ['LIL', 'LinkedIn Learning'], to: ['GAI', 'Generative AI'], date: 'Jan 2026' },
+  { title: 'Agile Software Development', airline: 'LinkedIn Learning', from: ['LIL', 'LinkedIn Learning'], to: ['AGL', 'Agile'], date: 'Jan 2026' },
+  { title: 'Full Stack Web Developer', airline: 'Masai School', from: ['MSI', 'Masai School'], to: ['WEB', 'Full stack'], date: '2023' },
+];
+document.getElementById('passes').innerHTML = passes.map((c) => `
+  <article class="pass${c.key ? ' key' : ''}">
+    <div class="main">
+      <div class="head"><b>${c.airline}</b><span>${c.key ? 'First class' : 'Boarding pass'}</span></div>
+      <div class="route"><div class="code">${c.from[0]}<small>${c.from[1]}</small></div><div class="path" aria-hidden="true"></div><div class="code">${c.to[0]}<small>${c.to[1]}</small></div></div>
+      <h4>${c.title}</h4>
+      <div class="meta"><div>Passenger<b>Umesh Kumawat</b></div><div>Issued<b>${c.date}</b></div></div>
+    </div>
+    <div class="stub" aria-hidden="true"><span class="when">${c.date}</span><span class="bar"></span></div>
+  </article>`).join('') + `
+  <div class="stamp">
+    <div class="seal" aria-hidden="true"><b>JAI</b><span>Bhartiya Skill Development University</span><span>2022</span></div>
+    <p><b>B.Voc in Machine Learning and AI</b>Bhartiya Skill Development University, Jaipur, 2022. Where the flight started.</p>
+  </div>`;
+
+const jSlides = document.getElementById('jSlides');
+jSlides.innerHTML = stops.map((s) => `<article class="slide"><div class="when">${s.when}</div><h3>${s.title}</h3><div class="what">${s.what}</div><p>${s.text}</p></article>`).join('');
+const wSlides = document.getElementById('wSlides');
+wSlides.innerHTML = systems.map((s) => `<article class="slide"><div class="when">${s.when}</div><h3>${s.title}</h3><ul>${s.items.map((i) => `<li>${i}</li>`).join('')}</ul>${s.result ? `<div class="result">${s.result}</div>` : ''}<div class="stack">${s.stack.map((t) => `<span>${t}</span>`).join('')}</div></article>`).join('');
+
+/* ---------- Setup ---------- */
+const STACKED = '(max-width: 760px), (max-width: 1200px) and (min-height: 600px)';
+const isMobile = matchMedia(STACKED).matches;
+// 3D labels are enlarged for narrow phones; wider stacked screens (tablets) need less of that.
+const labelBoost = isMobile ? Math.max(0.62, Math.min(1, 480 / innerWidth)) : 1;
+let uiScale = 1;
+const setUiScale = () => {
+  uiScale = Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080));
+  document.documentElement.style.setProperty('--u', uiScale + 'px');
+};
+setUiScale();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch {
+  document.getElementById('loader').classList.add('done');
+  document.body.classList.add('ready');
+  throw new Error('WebGL unavailable; the page stays readable without the scene.');
+}
+const pixelRatio = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(pixelRatio);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#04060d');
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 3000);
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const rand = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+
+const pointMaterial = (opacity = 1) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uTime: { value: 0 }, uPR: { value: pixelRatio }, uUi: { value: 1 }, uOpacity: { value: opacity } },
+  vertexShader: `
+    attribute float aSize; attribute float aPhase; attribute vec3 aColor;
+    uniform float uTime; uniform float uPR; uniform float uUi;
+    varying vec3 vColor; varying float vTw;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      vTw = 0.65 + 0.35 * sin(uTime * 1.3 + aPhase);
+      gl_PointSize = min(aSize * uPR * uUi * (300.0 / -mv.z), 48.0 * uUi);
+      vColor = aColor;
+    }`,
+  fragmentShader: `
+    uniform float uOpacity; varying vec3 vColor; varying float vTw;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float a = smoothstep(0.5, 0.0, d);
+      gl_FragColor = vec4(vColor, a * a * vTw * uOpacity);
+    }`,
+});
+
+const makePoints = (positions, colors, sizes, opacity) => {
+  const geo = new THREE.BufferGeometry();
+  const count = positions.length / 3;
+  const phases = new Float32Array(count).map(() => rand() * 6.28);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  geo.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  const pts = new THREE.Points(geo, pointMaterial(opacity));
+  pts.frustumCulled = false;
+  return pts;
+};
+
+const glowTexture = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const glow = (color, scale) => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  s.scale.setScalar(scale);
+  return s;
+};
+
+const C = { saffron: new THREE.Color('#ffb547'), sky: new THREE.Color('#8fb8ff'), rose: new THREE.Color('#ff7aa8'), white: new THREE.Color('#eef2ff') };
+
+/* ---------- Stars ---------- */
+{
+  const n = isMobile ? 4000 : 9000;
+  const p = [], c = [], s = [];
+  for (let i = 0; i < n; i++) {
+    p.push(-200 + rand() * 800, -220 + rand() * 440, -800 + rand() * 950);
+    const col = rand() < 0.12 ? C.saffron : rand() < 0.3 ? C.sky : C.white;
+    c.push(col.r, col.g, col.b);
+    s.push(0.6 + rand() * 2.2);
+  }
+  scene.add(makePoints(p, c, s, 0.9));
+}
+
+/* ---------- Globe with Jaipur ---------- */
+const R = 10;
+const toVec = (lat, lon, r = R) => {
+  const phi = (90 - lat) * Math.PI / 180, th = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
+};
+const globe = new THREE.Group();
+scene.add(globe);
+{
+  const n = isMobile ? 6500 : 8000;
+  const p = [], c = [], s = [];
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+    p.push(Math.cos(th) * r * R, y * R, Math.sin(th) * r * R);
+    const k = 0.35 + 0.25 * rand();
+    c.push(C.sky.r * k, C.sky.g * k, C.sky.b * k);
+    s.push(0.32);
+  }
+  globe.add(makePoints(p, c, s, 1));
+  const halo = glow(new THREE.Color('#3b5bb0'), 34); halo.material.opacity = 0.35; globe.add(halo);
+}
+const jLocal = toVec(26.91, 75.79);
+globe.rotation.y = -Math.atan2(jLocal.x, jLocal.z) - 0.35;
+globe.updateMatrixWorld();
+const J = jLocal.clone().applyMatrix4(globe.matrixWorld);
+const jaipurGlow = glow(C.saffron, 2.4); jaipurGlow.position.copy(J); scene.add(jaipurGlow);
+const jaipurRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.7, 48), new THREE.MeshBasicMaterial({ color: C.saffron, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+jaipurRing.position.copy(J); jaipurRing.lookAt(J.clone().multiplyScalar(2)); scene.add(jaipurRing);
+
+// Routes leaving Jaipur over the globe, each carrying a moving light.
+const routes = [];
+{
+  const targets = [[51.5, -0.1], [40.7, -74], [34, -118.2], [1.35, 103.8], [25.2, 55.3], [12.97, 77.6], [-33.9, 151.2], [52.5, 13.4]];
+  const heads = new Float32Array(targets.length * 3);
+  targets.forEach(([lat, lon]) => {
+    const a = jLocal.clone(), b = toVec(lat, lon);
+    const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(R * (1.25 + a.distanceTo(b) / 40));
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)),
+      new THREE.LineBasicMaterial({ color: C.saffron, transparent: true, opacity: 0.22 }));
+    globe.add(line);
+    routes.push({ curve, t: rand() });
+  });
+  const hg = new THREE.BufferGeometry();
+  hg.setAttribute('position', new THREE.BufferAttribute(heads, 3));
+  hg.setAttribute('aColor', new THREE.Float32BufferAttribute(targets.flatMap(() => [1, 0.8, 0.5]), 3));
+  hg.setAttribute('aSize', new THREE.Float32BufferAttribute(targets.map(() => 1.4), 1));
+  hg.setAttribute('aPhase', new THREE.Float32BufferAttribute(targets.map(() => 0), 1));
+  const headPts = new THREE.Points(hg, pointMaterial(1)); headPts.frustumCulled = false; globe.add(headPts);
+  routes.heads = hg;
+}
+
+/* ---------- Career stops: small dotted planets in the same style as the globe ---------- */
+const beaconPos = stops.map((_, i) => new THREE.Vector3(34 + i * 26, (i % 2 ? -1 : 1) * 7, -14 - i * 36));
+const dottedSphere = (radius, count, color, size) => {
+  const p = [], c = [], s = [];
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (i / (count - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+    p.push(Math.cos(th) * r * radius, y * radius, Math.sin(th) * r * radius);
+    const k = 0.6 + 0.4 * rand();
+    c.push(color.r * k, color.g * k, color.b * k);
+    s.push(size);
+  }
+  return makePoints(p, c, s, 1);
+};
+const beacons = beaconPos.map((pos, i) => {
+  const g = new THREE.Group(); g.position.copy(pos);
+  // Each stop is a little bigger than the last: the career grows.
+  const radius = 2.4 + i * 0.75;
+  const sphere = dottedSphere(radius, 1100 + i * 420, C.sky, 0.3);
+  g.add(sphere);
+  const halo = glow(new THREE.Color('#3b5bb0'), radius * 3.2); halo.material.opacity = 0.22; g.add(halo);
+  const home = toVec(20 + rand() * 30, rand() * 360, radius);
+  const homeDot = glow(C.saffron, 1.1 + radius * 0.12); homeDot.position.copy(home); g.add(homeDot);
+  // Routes leaving the stop, with a light travelling along each, like the globe.
+  const routesHere = [];
+  const n = 3 + Math.min(i, 3);
+  const heads = new Float32Array(n * 3);
+  for (let r = 0; r < n; r++) {
+    const b = toVec(-60 + rand() * 120, rand() * 360, radius);
+    const mid = home.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(radius * (1.3 + home.distanceTo(b) / (radius * 4)));
+    const curve = new THREE.QuadraticBezierCurve3(home, mid, b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)),
+      new THREE.LineBasicMaterial({ color: C.saffron, transparent: true, opacity: 0.2 }));
+    g.add(line);
+    routesHere.push({ curve, t: rand(), line });
+  }
+  const hg = new THREE.BufferGeometry();
+  hg.setAttribute('position', new THREE.BufferAttribute(heads, 3));
+  hg.setAttribute('aColor', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [1, 0.8, 0.5]).flat(), 3));
+  hg.setAttribute('aSize', new THREE.Float32BufferAttribute(Array(n).fill(0.9), 1));
+  hg.setAttribute('aPhase', new THREE.Float32BufferAttribute(Array(n).fill(0), 1));
+  const headPts = new THREE.Points(hg, pointMaterial(1)); headPts.frustumCulled = false; g.add(headPts);
+  // A faint dotted orbit that appears around the stop you are reading.
+  const orbitN = 220, op = [], oc = [], os = [];
+  for (let k = 0; k < orbitN; k++) { const a = k / orbitN * Math.PI * 2; op.push(Math.cos(a) * radius * 1.6, 0, Math.sin(a) * radius * 1.6); oc.push(1, 0.75, 0.4); os.push(0.22); }
+  const orbit = makePoints(op, oc, os, 0); orbit.rotation.x = 0.35 + rand() * 0.3; orbit.rotation.z = (rand() - 0.5) * 0.5; g.add(orbit);
+  g.rotation.y = rand() * 6;
+  scene.add(g);
+  return { g, sphere, orbit, routesHere, heads: hg, radius };
+});
+
+/* ---------- Systems: each one is a live diagram, people on the left, services in the middle, data on the right ---------- */
+// Kinds: person, app, core (the engine this system is about), store, external.
+// Columns run left to right in the order data travels. Edges are directed.
+const flows = [
+  {
+    nodes: [
+      ['cust', 'Customer', 'person', 0], ['sales', 'Sales team', 'person', 0],
+      ['web', 'Web app', 'app', 1], ['dash', 'Admin dashboard', 'app', 1],
+      ['api', 'GraphQL API', 'app', 2], ['book', 'Booking engine', 'core', 2],
+      ['src', 'Aircraft sourcing', 'ext', 3], ['pay', 'Payments', 'ext', 3], ['db', 'Database', 'store', 3], ['msg', 'Notifications', 'ext', 3],
+    ],
+    edges: [['cust', 'web'], ['sales', 'dash'], ['web', 'api'], ['dash', 'api'], ['api', 'src'], ['api', 'book'], ['book', 'pay'], ['book', 'db'], ['book', 'msg']],
+  },
+  {
+    nodes: [
+      ['sales', 'Sales team', 'person', 0], ['dash', 'Admin dashboard', 'app', 1], ['api', 'GraphQL API', 'app', 2],
+      ['tax', 'Tax engine', 'core', 3], ['price', 'Pricing engine', 'core', 3],
+      ['quote', 'Quote', 'store', 4], ['chk', 'Checkout', 'app', 4], ['inv', 'Invoice', 'store', 4],
+    ],
+    edges: [['sales', 'dash'], ['dash', 'api'], ['api', 'tax'], ['tax', 'price'], ['price', 'quote'], ['price', 'chk'], ['price', 'inv']],
+  },
+  {
+    nodes: [
+      ['brok', 'Brokers', 'person', 0], ['fin', 'Finance', 'person', 0], ['cron', 'Scheduler', 'person', 0],
+      ['dash', 'Admin dashboard', 'app', 1], ['q', 'Job queue', 'app', 1],
+      ['api', 'GraphQL API', 'app', 2], ['eng', 'Commission engine', 'core', 2],
+      ['auth', 'Role checks', 'ext', 3], ['db', 'Database', 'store', 3], ['rep', 'Reports, invoices', 'store', 3],
+    ],
+    edges: [['brok', 'dash'], ['fin', 'dash'], ['dash', 'api'], ['api', 'auth'], ['api', 'q'], ['cron', 'q'], ['q', 'eng'], ['eng', 'db'], ['eng', 'rep'], ['db', 'api']],
+  },
+  {
+    nodes: [
+      ['agent', 'Travel agent', 'person', 0],
+      ['portal', 'Agent portal', 'app', 1],
+      ['api', 'GraphQL API', 'app', 2],
+      ['roles', 'Role checks', 'ext', 2],
+      ['price', 'Pricing engine', 'core', 3],
+      ['book', 'Bookings', 'store', 4],
+      ['stmt', 'Statements, funds', 'store', 4],
+      ['pay', 'Agency payouts', 'store', 4],
+    ],
+    edges: [['agent', 'portal'], ['portal', 'api'], ['api', 'roles'], ['api', 'price'], ['price', 'portal'], ['price', 'book'], ['api', 'stmt'], ['book', 'pay']],
+  },
+  {
+    nodes: [
+      ['form', 'Website forms', 'person', 0], ['ads', 'Ad clicks', 'person', 0],
+      ['api', 'API', 'app', 1], ['db', 'Database', 'store', 2], ['reb', 'Daily rebuild', 'core', 2],
+      ['rm', 'Reporting model', 'store', 3], ['idx', 'Search index', 'ext', 3], ['adp', 'Ad platforms', 'ext', 3],
+      ['md', 'Dashboards', 'app', 4],
+    ],
+    edges: [['form', 'api'], ['ads', 'api'], ['api', 'db'], ['db', 'reb'], ['reb', 'rm'], ['db', 'adp'], ['rm', 'md'], ['idx', 'md']],
+  },
+  {
+    nodes: [
+      ['team', 'Team members', 'person', 0], ['cust', 'Customers', 'person', 0], ['fd', 'Flight data providers', 'ext', 0],
+      ['dash', 'Admin dashboard', 'app', 1], ['chat', 'Live chat', 'app', 1],
+      ['api', 'GraphQL API', 'app', 2], ['norm', 'Normalizer', 'core', 2],
+      ['db', 'Database', 'store', 3], ['sync', 'Change sync', 'core', 3],
+      ['idx', 'Search index', 'ext', 4], ['notif', 'Slack, Teams alerts', 'ext', 4],
+    ],
+    edges: [['team', 'dash'], ['cust', 'chat'], ['fd', 'api'], ['dash', 'api'], ['chat', 'api'], ['api', 'norm'], ['norm', 'db'], ['db', 'sync'], ['sync', 'idx'], ['api', 'notif']],
+  },
+  {
+    nodes: [
+      ['dev', 'Developer', 'person', 0], ['mr', 'Merge request', 'app', 1],
+      ['ci', 'GitLab CI', 'app', 2], ['sec', 'Secret variables', 'store', 2],
+      ['lint', 'Lint', 'core', 3], ['unit', 'Jest, Vitest', 'core', 3], ['e2e', 'Cypress E2E', 'core', 3],
+      ['rev', 'Code review', 'person', 4], ['dep', 'Deploy', 'ext', 4],
+    ],
+    edges: [['dev', 'mr'], ['mr', 'ci'], ['sec', 'ci'], ['ci', 'lint'], ['ci', 'unit'], ['ci', 'e2e'], ['lint', 'rev'], ['unit', 'rev'], ['e2e', 'rev'], ['rev', 'dep']],
+  },
+  {
+    nodes: [
+      ['mk', 'Marketer', 'person', 0],
+      ['csv', 'CSV upload', 'app', 1],
+      ['q', 'Job queue', 'app', 2],
+      ['redis', 'Redis job state', 'store', 2],
+      ['wk', 'Import workers', 'core', 3],
+      ['ai', 'AI field mapping', 'ext', 3],
+      ['db', 'MongoDB contacts', 'store', 4],
+    ],
+    edges: [['mk', 'csv'], ['csv', 'q'], ['q', 'redis'], ['q', 'wk'], ['wk', 'ai'], ['ai', 'db'], ['wk', 'db']],
+  },
+  {
+    nodes: [
+      ['ev', 'Contact events', 'person', 0],
+      ['sch', 'Dates, schedules', 'person', 0],
+      ['rmq', 'RabbitMQ', 'app', 1],
+      ['seg', 'Segments, tags', 'store', 1],
+      ['trig', 'Trigger matcher', 'core', 2],
+      ['wf', 'Workflow engine', 'core', 3],
+      ['send', 'Send email', 'ext', 4],
+      ['upd', 'Update contact', 'store', 4],
+      ['wait', 'Wait, branch', 'app', 4],
+    ],
+    edges: [['ev', 'rmq'], ['sch', 'rmq'], ['rmq', 'trig'], ['seg', 'trig'], ['trig', 'wf'], ['wf', 'send'], ['wf', 'upd'], ['wf', 'wait'], ['wait', 'wf']],
+  },
+  {
+    nodes: [
+      ['camp', 'Campaign', 'person', 0],
+      ['list', 'Contact list', 'store', 0],
+      ['ver', 'Email verification', 'core', 1],
+      ['rate', 'Rate limiter', 'core', 2],
+      ['ses', 'AWS SES regions', 'ext', 3],
+      ['inbox', 'Inboxes', 'person', 4],
+      ['sns', 'AWS SNS events', 'ext', 4],
+      ['trk', 'Delivery tracking', 'store', 4],
+    ],
+    edges: [['camp', 'ver'], ['list', 'ver'], ['ver', 'rate'], ['rate', 'ses'], ['ses', 'inbox'], ['ses', 'sns'], ['sns', 'trk']],
+  },
+  {
+    nodes: [
+      ['appev', 'Product events', 'person', 0],
+      ['mailev', 'Email events', 'person', 0],
+      ['ing', 'Event ingest', 'app', 1],
+      ['mon', 'Sentry, BetterStack', 'ext', 1],
+      ['ch', 'ClickHouse', 'store', 2],
+      ['qry', 'Analytics queries', 'core', 3],
+      ['push', 'Pusher live updates', 'ext', 3],
+      ['dash', 'Dashboards', 'app', 4],
+      ['quota', 'Usage, quotas', 'app', 4],
+    ],
+    edges: [['appev', 'ing'], ['mailev', 'ing'], ['ing', 'mon'], ['ing', 'ch'], ['ch', 'qry'], ['qry', 'dash'], ['qry', 'quota'], ['ing', 'push'], ['push', 'dash']],
+  },
+  {
+    nodes: [
+      ['team', 'Product teams', 'person', 0],
+      ['lib', 'Component library', 'core', 1],
+      ['docs', 'Documented patterns', 'store', 1],
+      ['ed', 'Page editor', 'app', 2],
+      ['dash', 'Dashboard', 'app', 2],
+      ['tpl', 'Templates, blocks', 'store', 2],
+      ['pub', 'Published pages', 'app', 3],
+    ],
+    edges: [['team', 'lib'], ['team', 'docs'], ['docs', 'lib'], ['lib', 'ed'], ['lib', 'dash'], ['lib', 'tpl'], ['tpl', 'ed'], ['ed', 'pub']],
+  },
+  {
+    nodes: [
+      ['mk', 'Marketer', 'person', 0],
+      ['pub', 'Publish', 'app', 1],
+      ['opt', 'Asset pipeline', 'core', 2],
+      ['sp', 'DigitalOcean Spaces', 'store', 3],
+      ['cdn', 'Cloudflare CDN', 'ext', 4],
+      ['vis', 'Visitors worldwide', 'person', 4],
+    ],
+    edges: [['mk', 'pub'], ['pub', 'opt'], ['opt', 'sp'], ['sp', 'cdn'], ['cdn', 'vis']],
+  },
+  {
+    nodes: [
+      ['vis', 'Visitors', 'person', 0],
+      ['page', 'Landing page', 'app', 1],
+      ['chk', 'Checkout', 'core', 2],
+      ['stripe', 'Stripe', 'ext', 3],
+      ['bump', 'Order bumps, upsells', 'app', 3],
+      ['crm', 'Native CRM', 'store', 3],
+      ['roles', 'Roles, permissions', 'app', 4],
+      ['csv', 'CSV export', 'store', 4],
+    ],
+    edges: [['vis', 'page'], ['page', 'chk'], ['chk', 'stripe'], ['chk', 'bump'], ['bump', 'stripe'], ['page', 'crm'], ['chk', 'crm'], ['crm', 'roles'], ['crm', 'csv']],
+  },
+];
+const label = (text, color) => {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 96;
+  const g = c.getContext('2d'); g.font = '500 42px Manrope, sans-serif'; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 320, 48);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.4 }));
+  const k = isMobile ? 1.8 * labelBoost : 1;
+  sp.scale.set(8.6 * k, 1.29 * k, 1);
+  return sp;
+};
+const KIND = {
+  person: { geo: (s) => new THREE.OctahedronGeometry(s), color: C.sky, size: 0.75 },
+  app: { geo: (s) => new THREE.DodecahedronGeometry(s), color: C.sky, size: 0.8 },
+  core: { geo: (s) => new THREE.IcosahedronGeometry(s), color: C.saffron, size: 1.15 },
+  store: { geo: (s) => new THREE.BoxGeometry(s * 1.3, s * 1.3, s * 1.3), color: C.sky, size: 0.75 },
+  ext: { geo: (s) => new THREE.TetrahedronGeometry(s * 1.15), color: C.rose, size: 0.8 },
+};
+const consPos = systems.map((_, k) => new THREE.Vector3(205 + k * 30, (k % 2 ? 1 : -1) * 9, -250 - k * 44));
+const constellations = consPos.map((center, k) => {
+  const g = new THREE.Group(); g.position.copy(center);
+  const f = flows[k];
+  const cols = Math.max(...f.nodes.map((n) => n[3])) + 1;
+  const spacing = Math.min(9.5, 30 / (cols - 1));
+  const byId = {};
+  const nodes = f.nodes.map(([id, name, kind, col]) => {
+    const inCol = f.nodes.filter((n) => n[3] === col);
+    const row = inCol.findIndex((n) => n[0] === id);
+    const pos = V((col - (cols - 1) / 2) * spacing, ((inCol.length - 1) / 2 - row) * 4.1, kind === 'core' ? 1.5 : 0);
+    const K = KIND[kind];
+    const mesh = new THREE.LineSegments(new THREE.EdgesGeometry(K.geo(K.size)),
+      new THREE.LineBasicMaterial({ color: K.color, transparent: true, opacity: 0.35 }));
+    mesh.position.copy(pos);
+    const core = glow(K.color, K.size * 1.7); core.material.opacity = 0.35; core.position.copy(pos);
+    const tag = label(name, kind === 'core' ? '#ffd79a' : kind === 'ext' ? '#ffc0d4' : '#c9d1e6');
+    tag.position.copy(pos).add(V(0, -K.size - 1.2, 0));
+    g.add(mesh, core, tag);
+    const node = { pos, mesh, core, tag, spin: 0.3 + rand() * 0.5 };
+    byId[id] = node;
+    return node;
+  });
+  // Directed links: request dots always travel from the source to the target.
+  const links = f.edges.map(([from, to]) => {
+    const a = byId[from].pos, b = byId[to].pos;
+    const sameCol = Math.abs(a.x - b.x) < 0.1;
+    const mid = a.clone().lerp(b, 0.5).add(V(sameCol ? 3.2 : 0, 0, 2.5));
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)),
+      new THREE.LineBasicMaterial({ color: C.sky, transparent: true, opacity: 0.12 }));
+    g.add(line);
+    return { curve, line };
+  });
+  const PER = 5;
+  const count = links.length * PER;
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  pg.setAttribute('aColor', new THREE.Float32BufferAttribute(Array.from({ length: count }, () => [1, 0.78, 0.45]).flat(), 3));
+  pg.setAttribute('aSize', new THREE.Float32BufferAttribute(Array.from({ length: count }, () => 0.5 + rand() * 0.5), 1));
+  pg.setAttribute('aPhase', new THREE.Float32BufferAttribute(Array(count).fill(0), 1));
+  const packets = new THREE.Points(pg, pointMaterial(0.3)); packets.frustumCulled = false; g.add(packets);
+  const offsets = Array.from({ length: count }, (_, i) => (i % PER) / PER + rand() * 0.1);
+  g.rotation.y = -0.08;
+  scene.add(g);
+  return { g, nodes, links, packets, offsets, PER, clock: 0 };
+});
+
+/* ---------- Portrait made of particles ---------- */
+// The portrait sits just past the last system, wherever the flight ends.
+const portraitCenter = consPos[consPos.length - 1].clone().setY(0).add(new THREE.Vector3(75, 0, -90));
+let portrait = null;
+const buildPortrait = (img) => {
+  const N = isMobile ? 160 : 215;
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, N, N);
+  const data = cx.getImageData(0, 0, N, N).data;
+  const size = 44;
+  const target = [], scatter = [], col = [], sz = [], delay = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = (y * N + x) * 4;
+    const l = (0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255;
+    if (l < 0.12) continue;
+    // Soft round edge: drop points by distance from centre so the portrait reads as a face, not a photo.
+    const dx = x / N - 0.5, dy = y / N - 0.46, r = Math.hypot(dx, dy * 0.92);
+    if (r > 0.48 || (r > 0.34 && rand() < (r - 0.34) / 0.14)) continue;
+    const jit = size / N * 0.35;
+    target.push(dx * size + (rand() - 0.5) * jit, (0.5 - y / N) * size + (rand() - 0.5) * jit, (l - 0.5) * 3);
+    const d = new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize().multiplyScalar(40 + rand() * 120);
+    scatter.push(d.x, d.y, d.z);
+    const tint = new THREE.Color().setRGB(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255).lerp(C.saffron, 0.25);
+    col.push(tint.r, tint.g, tint.b);
+    sz.push((0.35 + l * 0.55) * 0.72);
+    delay.push(rand() * 0.35);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(target, 3));
+  geo.setAttribute('aScatter', new THREE.Float32BufferAttribute(scatter, 3));
+  geo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
+  geo.setAttribute('aDelay', new THREE.Float32BufferAttribute(delay, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uTime: { value: 0 }, uPR: { value: pixelRatio }, uUi: { value: 1 }, uMouse: { value: new THREE.Vector2(9e3, 9e3) } },
+    vertexShader: `
+      attribute vec3 aScatter; attribute vec3 aColor; attribute float aSize; attribute float aDelay;
+      uniform float uT; uniform float uTime; uniform float uPR; uniform float uUi; uniform vec2 uMouse;
+      varying vec3 vColor; varying float vA;
+      void main() {
+        float t = clamp((uT - aDelay) / 0.65, 0.0, 1.0);
+        t = t * t * (3.0 - 2.0 * t);
+        vec3 p = mix(position + aScatter, position, t);
+        p.z += sin(uTime * 0.8 + position.x * 0.3) * 0.25 * t;
+        vec2 away = p.xy - uMouse; float d = length(away);
+        p.xy += normalize(away + 0.0001) * max(0.0, 5.0 - d) * 1.2 * t;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = min(aSize * uPR * uUi * (300.0 / -mv.z), 24.0 * uUi);
+        vColor = aColor; vA = 0.25 + 0.75 * t;
+      }`,
+    fragmentShader: `
+      varying vec3 vColor; varying float vA;
+      void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vColor, smoothstep(0.5, 0.1, d) * vA); }`,
+  });
+  portrait = new THREE.Points(geo, mat); portrait.frustumCulled = false;
+  portrait.position.copy(portraitCenter);
+  scene.add(portrait);
+};
+
+/* ---------- Skill sphere: every skill as a label on a dotted globe, one band per group ---------- */
+const lastSysPos = consPos[consPos.length - 1];
+const skillCenter = lastSysPos.clone().setY(0).add(new THREE.Vector3(18, 46, -52));
+const skillSphere = new THREE.Group(); skillSphere.position.copy(skillCenter); scene.add(skillSphere);
+const SKILL_R = 13;
+const TAG_W = isMobile ? 8 * labelBoost : 6.2;
+skillSphere.add(dottedSphere(SKILL_R * 0.92, 2600, C.sky, 0.42));
+// A dotted saffron orbit around the sphere, like the career stops have.
+const skillOrbit = (() => {
+  const p = [], c = [], z = [];
+  for (let i = 0; i < 260; i++) { const a = i / 260 * Math.PI * 2; p.push(Math.cos(a) * SKILL_R * 1.3, 0, Math.sin(a) * SKILL_R * 1.3); c.push(C.saffron.r, C.saffron.g, C.saffron.b); z.push(0.5); }
+  const o = makePoints(p, c, z, 0.7); o.rotation.set(0.35, 0, 0.18); return o;
+})();
+scene.add(skillOrbit); skillOrbit.position.copy(skillCenter);
+const skillTag = (text) => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 80;
+  const g = c.getContext('2d'); g.font = '600 44px Manrope, sans-serif'; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 256, 40);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.3, color: C.white.clone() }));
+  sp.scale.set(TAG_W, TAG_W / 6.4, 1);
+  return sp;
+};
+// Spread all skills over the sphere in order, so each group fills one latitude band.
+const allSkills = skillGroups.flatMap((g, gi) => g.items.map((name) => ({ name, gi })));
+const skillTags = allSkills.map((sk, i) => {
+  const y = 1 - ((i + 0.5) / allSkills.length) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+  const sp = skillTag(sk.name);
+  sp.position.set(Math.cos(th) * r * SKILL_R, y * SKILL_R, Math.sin(th) * r * SKILL_R);
+  skillSphere.add(sp);
+  return { sp, gi: sk.gi, lat: Math.asin(y) };
+});
+const bandLat = skillGroups.map((_, gi) => { const l = skillTags.filter((t) => t.gi === gi).map((t) => t.lat); return l.reduce((a, v) => a + v, 0) / l.length; });
+const skillGlow = glow(C.saffron, 9); skillGlow.material.opacity = 0.12; skillSphere.add(skillGlow);
+
+/* ---------- The flight path that draws as you scroll ---------- */
+const pathPoints = [J.clone(), J.clone().multiplyScalar(1.6), ...beaconPos, ...consPos, skillCenter.clone().add(new THREE.Vector3(-20, -18, 10)), portraitCenter.clone().add(new THREE.Vector3(-10, -26, 10))];
+const flight = new THREE.CatmullRomCurve3(pathPoints, false, 'centripetal');
+const FLIGHT_N = 1600;
+const flightLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(flight.getSpacedPoints(FLIGHT_N)),
+  new THREE.LineBasicMaterial({ color: C.saffron, transparent: true, opacity: 0.35 }));
+flightLine.geometry.setDrawRange(0, 0);
+flightLine.frustumCulled = false;
+scene.add(flightLine);
+const plane = glow(C.saffron, 1.2); scene.add(plane);
+
+/* ---------- Camera anchors tied to scroll ---------- */
+const sx = isMobile ? 0 : 1; // shift the subject right of centre on wide screens so the text has room
+let anchors = [];
+const sections = ['hero', 'about', 'journey', 'work', 'toolkit', 'contact'].map((id) => document.getElementById(id));
+const computeAnchors = () => {
+  const vh = innerHeight;
+  const [hero, about, journey, work, toolkit, contact] = sections;
+  // Stacked framing was tuned on a phone (390 wide); wider stacked screens (tablets) sit the camera closer.
+  const fitW = Math.min(1, 0.46 * innerHeight / innerWidth);
+  const fit = (floor) => Math.max(fitW, floor);
+  // Side by side on a squarer screen (4:3 tablets): step back so the scene still fits beside the text.
+  const m = isMobile ? 1 : Math.max(1, 1.6 * innerHeight / innerWidth);
+  anchors = [
+    { y: 0, pos: V(-11 * sx * m, 3, isMobile ? 46 * fit(0.7) : 38 * m), look: V(-11 * sx * m, 0, 0) },
+    { y: about.offsetTop, pos: J.clone().add(V(-7 * sx, 2.5, 13)), look: J.clone().add(V(-6 * sx, 0, 0)) },
+  ];
+  const js = journey.offsetHeight - vh;
+  beaconPos.forEach((b, i) => { const r = 2.4 + i * 0.75; anchors.push({ y: journey.offsetTop + js * i / 5, pos: b.clone().add(V(-r * 1.9 * sx, r * 0.5, 8 + r * 2.9)), look: b.clone().add(V(-r * 1.7 * sx, 0, 0)) }); });
+  const ws = work.offsetHeight - vh;
+  consPos.forEach((c, k) => anchors.push({ y: work.offsetTop + ws * k / (consPos.length - 1), pos: c.clone().add(V(-12 * sx * m, 1, isMobile ? 84 * fit(0.4) : 39 * m)), look: c.clone().add(V(-12 * sx * m, 0, 0)) }));
+  const skillsH = toolkit.querySelector('.skills').offsetHeight;
+  const skillShot = { pos: skillCenter.clone().add(V(-13 * sx * m, 0, isMobile ? 70 * fit(0.62) : 38 * m)), look: skillCenter.clone().add(V(-12 * sx * m, 0, 0)) };
+  anchors.push({ y: toolkit.offsetTop, ...skillShot });
+  anchors.push({ y: toolkit.offsetTop + Math.max(1, skillsH - vh * 0.4), ...skillShot });
+  anchors.push({ y: contact.offsetTop + contact.offsetHeight - vh, pos: portraitCenter.clone().add(V(-22 * sx * m, 0, isMobile ? 104 * fit(0.82) : 66 * m)), look: portraitCenter.clone().add(V(-22 * sx * m, 0, 0)) });
+};
+const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+const camPos = V(0, 0, 0), camLook = V(0, 0, 0);
+let flightProgress = 0;
+const sample = (y) => {
+  if (y <= anchors[0].y) { flightProgress = 0; return [anchors[0].pos, anchors[0].look]; }
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i], b = anchors[i + 1];
+    if (y < b.y) {
+      const t = ease((y - a.y) / (b.y - a.y));
+      flightProgress = (i + t) / (anchors.length - 1);
+      return [a.pos.clone().lerp(b.pos, t), a.look.clone().lerp(b.look, t)];
+    }
+  }
+  flightProgress = 1;
+  const last = anchors[anchors.length - 1];
+  return [last.pos, last.look];
+};
+
+/* ---------- HUD, rail, slides ---------- */
+const rail = document.getElementById('rail');
+sections.forEach((s) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.innerHTML = `<span>${s.dataset.name}</span>`; b.setAttribute('aria-label', `Go to ${s.dataset.name}`);
+  b.onclick = () => scrollTo({ top: s.offsetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+  rail.append(b);
+});
+const railButtons = [...rail.children];
+const altEl = document.getElementById('alt'), hdgEl = document.getElementById('hdg'), whereEl = document.getElementById('where');
+const setSlides = (el, idx, counter) => {
+  [...el.children].forEach((s, i) => s.classList.toggle('on', i === idx));
+  document.getElementById(counter).textContent = String(idx + 1).padStart(2, '0');
+};
+let jActive = -1, wActive = -1;
+const updateUI = () => {
+  const y = scrollY, vh = innerHeight;
+  const [, , journey, work] = sections;
+  const ji = Math.max(0, Math.min(5, Math.round((y - journey.offsetTop) / ((journey.offsetHeight - vh) / 5))));
+  const wn = systems.length - 1;
+  const wi = Math.max(0, Math.min(wn, Math.round((y - work.offsetTop) / ((work.offsetHeight - vh) / wn))));
+  if (ji !== jActive) { jActive = ji; setSlides(jSlides, ji, 'jIdx'); }
+  if (wi !== wActive) { wActive = wi; setSlides(wSlides, wi, 'wIdx'); }
+  let cur = 0; sections.forEach((s, i) => { if (y + vh * 0.5 >= s.offsetTop) cur = i; });
+  railButtons.forEach((b, i) => b.classList.toggle('on', i === cur));
+  const fl = Math.round(Math.sin(Math.min(flightProgress, 1) * Math.PI) * 410 * (flightProgress < 0.95 ? 1 : 0.3));
+  altEl.textContent = 'FL' + String(fl).padStart(3, '0');
+  hdgEl.textContent = String(72 + Math.round(flightProgress * 210) % 360).padStart(3, '0');
+  whereEl.textContent = cur <= 1 ? '26.91°N 75.79°E · JAIPUR' : cur === 2 ? `WAYPOINT ${ji + 1} · ${stops[ji].title.toUpperCase()}` : cur === 3 ? `SYSTEM ${wi + 1} · ${systems[wi].when.toUpperCase()}` : cur === 4 ? 'CRUISING · INSTRUMENTS' : 'ON APPROACH · ARRIVAL';
+};
+
+/* ---------- Skill groups ---------- */
+const groupsEl = document.getElementById('groups'), chipsEl = document.getElementById('chips');
+let gActive = -1, gPinned = false, gTimer = 0;
+const setGroup = (gi) => {
+  if (gi === gActive) return;
+  gActive = gi;
+  [...groupsEl.children].forEach((b, i) => b.setAttribute('aria-selected', String(i === gi)));
+  chipsEl.innerHTML = skillGroups[gi].items.map((n, i) => `<li style="--i:${i}">${n}</li>`).join('');
+};
+groupsEl.innerHTML = skillGroups.map((g, i) => `<button type="button" role="tab" aria-selected="false">${g.name}<small>${g.items.length}</small></button>`).join('');
+[...groupsEl.children].forEach((b, i) => {
+  b.addEventListener('click', () => { gPinned = true; setGroup(i); });
+  b.addEventListener('pointerenter', () => { if (matchMedia('(hover: hover)').matches) { gPinned = true; setGroup(i); } });
+});
+groupsEl.addEventListener('pointerleave', () => { gPinned = false; gTimer = performance.now(); });
+setGroup(0);
+
+/* ---------- Pointer ---------- */
+const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: innerWidth / 2, py: innerHeight / 2 };
+const cursor = document.getElementById('cursor'), ring = cursor.querySelector('.ring'), dot = cursor.querySelector('.dot');
+let ringX = mouse.px, ringY = mouse.py;
+addEventListener('pointermove', (e) => {
+  mouse.px = e.clientX; mouse.py = e.clientY;
+  mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1);
+});
+document.querySelectorAll('a, button, .groups button, .pass, .stamp').forEach((el) => {
+  el.addEventListener('pointerenter', () => cursor.classList.add('hot'));
+  el.addEventListener('pointerleave', () => cursor.classList.remove('hot'));
+});
+document.getElementById('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText('royanosh777@gmail.com'); document.getElementById('copied').textContent = 'Email copied: royanosh777@gmail.com'; }
+  catch { document.getElementById('copied').textContent = 'royanosh777@gmail.com'; }
+};
+
+/* ---------- Resize ---------- */
+const resize = () => {
+  // The scene is built for one layout at load, so crossing the phone breakpoint rebuilds the page.
+  if (matchMedia(STACKED).matches !== isMobile) { location.reload(); return; }
+  setUiScale();
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  // On a phone the text sits in the lower half, so lift the whole 3D view into the upper half.
+  if (isMobile) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.24, innerWidth, innerHeight);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  computeAnchors();
+};
+addEventListener('resize', resize);
+resize();
+
+/* ---------- Loader then intro ---------- */
+const pctEl = document.getElementById('pct'), barEl = document.getElementById('bar');
+let shown = 0, target = 10;
+const img = new Image();
+img.src = 'umesh.jpg';
+const loaded = Promise.all([document.fonts.ready.then(() => { target = Math.max(target, 60); }),
+  img.decode().then(() => { buildPortrait(img); target = Math.max(target, 90); })]);
+let introStart = 0;
+loaded.finally(() => { target = 100; setTimeout(() => { shown = 100; }, 900); });
+const loaderTick = () => {
+  shown += (target - shown) * 0.12;
+  const v = Math.min(100, Math.round(shown + 0.4));
+  pctEl.textContent = v; barEl.style.width = v + '%';
+  if (v >= 100) {
+    document.getElementById('loader').classList.add('done');
+    document.body.classList.add('ready');
+    introStart = performance.now();
+    return;
+  }
+  requestAnimationFrame(loaderTick);
+};
+setTimeout(() => { target = 100; shown = 100; }, 2600);
+loaderTick();
+
+/* ---------- Frame loop ---------- */
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+const raycastPlane = new THREE.Plane();
+const ray = new THREE.Raycaster();
+const frame = () => {
+  const t = clock.getElapsedTime();
+  const [pos, look] = sample(scrollY);
+
+  // Intro: start far out and glide in to the first shot.
+  let intro = 1;
+  if (introStart) intro = reduceMotion ? 1 : Math.min(1, (performance.now() - introStart) / 2600);
+  else intro = 0;
+  const k = ease(intro);
+  const wanted = pos.clone().add(V(0, 18 * (1 - k), 140 * (1 - k)));
+
+  mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
+  wanted.add(V(mouse.sx * 2.2, mouse.sy * 1.4, 0));
+  camPos.lerp(wanted, reduceMotion ? 1 : 0.08);
+  camLook.lerp(look, reduceMotion ? 1 : 0.08);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+
+  scene.traverse((o) => { const u = o.material?.uniforms; if (u?.uTime) u.uTime.value = t; if (u?.uUi) u.uUi.value = uiScale; });
+
+  // Globe routes
+  globe.rotation.y += 0; // the globe stays still so Jaipur stays where the camera expects it
+  const heads = routes.heads.attributes.position;
+  routes.forEach((r, i) => { r.t = (r.t + 0.0025) % 1; const p = r.curve.getPoint(r.t); heads.setXYZ(i, p.x, p.y, p.z); });
+  heads.needsUpdate = true;
+  const pulse = (t % 2) / 2;
+  jaipurRing.scale.setScalar(0.6 + pulse * 2); jaipurRing.material.opacity = 1 - pulse;
+
+  // Flight path grows with scroll, the plane rides its head.
+  const fp = Math.max(0.0005, flightProgress);
+  flightLine.geometry.setDrawRange(0, Math.floor(FLIGHT_N * fp));
+  plane.position.copy(flight.getPointAt(Math.min(fp, 0.999)));
+  plane.scale.setScalar(1.2 + Math.sin(t * 4) * 0.2);
+
+  // Career stops: the one you are reading brightens, spins slowly and shows its orbit.
+  const jr = sections[2].getBoundingClientRect();
+  const inJourney = jr.top <= innerHeight * 0.5 && jr.bottom > innerHeight * 0.5;
+  beacons.forEach((b, i) => {
+    const on = inJourney && i === jActive;
+    const su = b.sphere.material.uniforms.uOpacity, ou = b.orbit.material.uniforms.uOpacity;
+    su.value += ((on ? 1 : 0.45) - su.value) * 0.06;
+    ou.value += ((on ? 0.9 : 0) - ou.value) * 0.06;
+    b.g.rotation.y += on ? 0.0025 : 0.0008;
+    b.orbit.rotation.y = t * 0.15;
+    const hp = b.heads.attributes.position;
+    b.routesHere.forEach((r, k) => {
+      r.t = (r.t + 0.003) % 1; const p = r.curve.getPoint(r.t); hp.setXYZ(k, p.x, p.y, p.z);
+      r.line.material.opacity += ((on ? 0.4 : 0.14) - r.line.material.opacity) * 0.06;
+    });
+    hp.needsUpdate = true;
+  });
+
+  // Skill sphere: the active group turns to face you and lights up; the rest fade behind it.
+  const sr = sections[4].getBoundingClientRect();
+  const inSkills = sr.top < innerHeight * 0.6 && sr.top + sections[4].querySelector('.skills').offsetHeight > innerHeight * 0.4;
+  if (inSkills && !gPinned && performance.now() - gTimer > 3200) { gTimer = performance.now(); setGroup((gActive + 1) % skillGroups.length); }
+  skillSphere.rotation.y += 0.0016;
+  skillOrbit.rotation.y = t * 0.12;
+  skillSphere.rotation.x += ((bandLat[gActive] || 0) - skillSphere.rotation.x) * 0.05;
+  skillTags.forEach((tg) => {
+    const front = THREE.MathUtils.clamp((tg.sp.position.clone().applyQuaternion(skillSphere.quaternion).dot(camPos.clone().sub(skillCenter).normalize()) / SKILL_R + 0.35) / 1.1, 0.05, 1);
+    const on = tg.gi === gActive;
+    const want = (on ? 1 : 0.42) * front;
+    tg.sp.material.opacity += (want - tg.sp.material.opacity) * 0.1;
+    tg.sp.material.color.lerp(on ? C.saffron : C.white, 0.1);
+    const sc = on ? 1.12 : 0.9; tg.sp.scale.x += (TAG_W * sc - tg.sp.scale.x) * 0.1; tg.sp.scale.y = tg.sp.scale.x / 6.4;
+  });
+
+  // Systems: the one you are reading runs faster and brighter.
+  const workRect = sections[3].getBoundingClientRect();
+  const inWork = workRect.top <= innerHeight * 0.5 && workRect.bottom > innerHeight * 0.5;
+  constellations.forEach((c, k) => {
+    const on = inWork && k === wActive;
+    const ease2 = (cur, to) => cur + (to - cur) * 0.07;
+    c.clock += on ? 0.006 : 0.0015;
+    const pu = c.packets.material.uniforms.uOpacity; pu.value = ease2(pu.value, on ? 1 : 0.22);
+    c.links.forEach((l) => { l.line.material.opacity = ease2(l.line.material.opacity, on ? 0.32 : 0.07); });
+    c.nodes.forEach((n) => {
+      n.mesh.rotation.x += 0.004 * n.spin; n.mesh.rotation.y += 0.006 * n.spin;
+      n.mesh.material.opacity = ease2(n.mesh.material.opacity, on ? 0.95 : 0.25);
+      n.tag.material.opacity = ease2(n.tag.material.opacity, on ? 1 : 0.2);
+      n.core.material.opacity = ease2(n.core.material.opacity, on ? 0.6 : 0.15);
+    });
+    const pp = c.packets.geometry.attributes.position;
+    c.links.forEach((l, li) => {
+      for (let q = 0; q < c.PER; q++) {
+        const idx = li * c.PER + q;
+        const p = l.curve.getPoint((c.offsets[idx] + c.clock) % 1);
+        pp.setXYZ(idx, p.x, p.y, p.z);
+      }
+    });
+    pp.needsUpdate = true;
+  });
+
+  // Portrait assembles as the contact section scrolls in; the cursor pushes particles aside.
+  if (portrait) {
+    const cr = sections[5].getBoundingClientRect();
+    const a = Math.min(1, Math.max(0, (innerHeight * 1.1 - cr.top) / (innerHeight * 1.1)));
+    portrait.material.uniforms.uT.value += (a * 1.35 - portrait.material.uniforms.uT.value) * 0.06;
+    raycastPlane.setFromNormalAndCoplanarPoint(V(0, 0, 1), portraitCenter);
+    ray.setFromCamera({ x: mouse.x, y: mouse.y }, camera);
+    if (ray.ray.intersectPlane(raycastPlane, tmp)) portrait.material.uniforms.uMouse.value.set(tmp.x - portraitCenter.x, tmp.y - portraitCenter.y);
+  }
+
+  // Cursor
+  ringX += (mouse.px - ringX) * 0.18; ringY += (mouse.py - ringY) * 0.18;
+  ring.style.transform = `translate(${ringX}px, ${ringY}px)`; dot.style.transform = `translate(${mouse.px}px, ${mouse.py}px)`;
+
+  updateUI();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+};
+frame();
+</script>
+</body>
+</html>
